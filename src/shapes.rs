@@ -1,10 +1,21 @@
 use crate::board::{Board, Cell, HEIGHT, WIDTH};
+use rand::seq::IndexedRandom;
 
 pub struct Piece {
     pub kind: Cell,
     pub x: i32, // Could be partially Up from the board
     pub y: i32, // Could be negative
 }
+
+const KINDS: [Cell; 7] = [
+    Cell::I,
+    Cell::O,
+    Cell::T,
+    Cell::S,
+    Cell::Z,
+    Cell::J,
+    Cell::L,
+];
 
 pub fn cells(kind: Cell) -> [(i32, i32); 4] {
     match kind {
@@ -42,5 +53,13 @@ impl Piece {
                 Some(self.kind),
             );
         }
+    }
+
+    pub fn random() -> Self {
+        use rand::RngExt;
+        let mut r = rand::rng();
+        let kind = KINDS[r.random_range(0..KINDS.len())];
+
+        Piece { kind, x: 3, y: 0 }
     }
 }

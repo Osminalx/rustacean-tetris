@@ -43,17 +43,12 @@ fn render(out: &mut impl Write) -> io::Result<()> {
 
 fn main() -> std::io::Result<()> {
     const GRAVITY_INTERVAL: Duration = Duration::from_millis(500);
-
     let _guard = TerminalGuard::new()?;
     let mut last_frame = Instant::now();
     let mut acc = Duration::ZERO;
     let mut out = stdout();
     let mut board = Board::new();
-    let mut piece = Piece {
-        kind: Cell::L,
-        x: 5,
-        y: 2,
-    };
+    let mut piece = Piece::random();
 
     // let (origin_x, origin_y) = (5, 2);
     // let piece = cells(Cell::L);
@@ -79,6 +74,12 @@ fn main() -> std::io::Result<()> {
             match key.code {
                 KeyCode::Char('q') => break,
                 KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => break,
+                KeyCode::Left if can_place(&board, &piece, piece.x - 1, piece.y) => {
+                    piece.x -= 1;
+                }
+                KeyCode::Right if can_place(&board, &piece, piece.x + 1, piece.y) => {
+                    piece.x += 1;
+                }
                 _ => {}
             }
         }
@@ -88,11 +89,7 @@ fn main() -> std::io::Result<()> {
                 piece.y += 1;
             } else {
                 piece.lock(&mut board);
-                piece = Piece {
-                    kind: Cell::T,
-                    x: 6,
-                    y: 2,
-                }
+                piece = Piece::random();
             }
             acc -= GRAVITY_INTERVAL;
         }
