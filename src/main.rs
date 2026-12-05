@@ -57,15 +57,18 @@ fn main() -> std::io::Result<()> {
             match key.code {
                 KeyCode::Char('q') => break,
                 KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => break,
+                KeyCode::Char(' ') => {
+                    piece.place_at_bottom(&mut board);
+                    piece = Piece::random();
+                }
                 KeyCode::Left if can_place(&board, &piece, piece.x - 1, piece.y) => {
                     piece.x -= 1;
                 }
                 KeyCode::Right if can_place(&board, &piece, piece.x + 1, piece.y) => {
                     piece.x += 1;
                 }
-                KeyCode::Char(' ') => {
-                    piece.place_at_bottom(&mut board);
-                    piece = Piece::random();
+                KeyCode::Down if can_place(&board, &piece, piece.x, piece.y + 1) => {
+                    acc += Duration::from_millis(1000)
                 }
 
                 _ => {}
