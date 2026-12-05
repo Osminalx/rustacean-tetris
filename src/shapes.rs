@@ -1,5 +1,4 @@
 use crate::board::{Board, Cell, HEIGHT, WIDTH};
-use rand::seq::IndexedRandom;
 
 pub struct Piece {
     pub kind: Cell,
@@ -61,5 +60,18 @@ impl Piece {
         let kind = KINDS[r.random_range(0..KINDS.len())];
 
         Piece { kind, x: 3, y: 0 }
+    }
+
+    fn available_bottom(&self, board: &Board) -> i32 {
+        let mut current_y = self.y;
+        while can_place(board, self, self.x, current_y + 1) {
+            current_y += 1;
+        }
+        current_y
+    }
+
+    pub fn place_at_bottom(&mut self, board: &mut Board) {
+        self.y = self.available_bottom(board);
+        self.lock(board);
     }
 }

@@ -2,18 +2,17 @@ mod board;
 mod render;
 mod shapes;
 
-use std::io::{self, Write, stdout};
+use std::io::{self, stdout};
 use std::time::{Duration, Instant};
 
-use crossterm::cursor::MoveTo;
 use crossterm::event::{self, Event, KeyCode, KeyModifiers};
+use crossterm::execute;
 use crossterm::terminal::{
-    Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
+    EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
-use crossterm::{execute, style::Print};
 
-use crate::board::{Board, Cell, HEIGHT};
-use crate::shapes::{Piece, can_place, cells};
+use crate::board::Board;
+use crate::shapes::{Piece, can_place};
 
 struct TerminalGuard;
 
@@ -32,14 +31,11 @@ impl Drop for TerminalGuard {
     }
 }
 
-fn tick() {
-    todo!()
-}
-
-fn render(out: &mut impl Write) -> io::Result<()> {
-    execute!(out, MoveTo(0, 0), Clear(ClearType::All),)?;
-    Ok(())
-}
+//
+// fn render(out: &mut impl Write) -> io::Result<()> {
+//     execute!(out, MoveTo(0, 0), Clear(ClearType::All),)?;
+//     Ok(())
+// }
 
 fn main() -> std::io::Result<()> {
     const GRAVITY_INTERVAL: Duration = Duration::from_millis(500);
@@ -49,19 +45,6 @@ fn main() -> std::io::Result<()> {
     let mut out = stdout();
     let mut board = Board::new();
     let mut piece = Piece::random();
-
-    // let (origin_x, origin_y) = (5, 2);
-    // let piece = cells(Cell::L);
-    // for &(dx, dy) in &piece {
-    //     let Ok(x) = usize::try_from(origin_x + dx) else {
-    //         continue;
-    //     };
-    //     let Ok(y) = usize::try_from(origin_y + dy) else {
-    //         continue;
-    //     };
-    //
-    //     board.set(x, y, Some(Cell::L));
-    // }
 
     loop {
         let now = Instant::now();
@@ -80,6 +63,11 @@ fn main() -> std::io::Result<()> {
                 KeyCode::Right if can_place(&board, &piece, piece.x + 1, piece.y) => {
                     piece.x += 1;
                 }
+                KeyCode::Char(' ') => {
+                    piece.place_at_bottom(&mut board);
+                    piece = Piece::random();
+                }
+
                 _ => {}
             }
         }
